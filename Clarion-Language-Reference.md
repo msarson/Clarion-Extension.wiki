@@ -25,12 +25,12 @@
 - **Syntax**: `Variable[index]` or `Variable[start : end]`
 - Arrays are 1-based (first element is index 1)
 - Examples:
-  ```clarion
+```clarion
   MyArray[5]              ! Access element 5
   MyString[1 : 10]        ! Substring from position 1 to 10
   MyQueue[Index].Field    ! Access field in queue element
   MyArray[i + 1]          ! Expression as index
-  ```
+```
 
 ## Source File Structure
 
@@ -54,16 +54,18 @@
 #### INCLUDE Statement
 - Syntax: `INCLUDE('filename')` or `INCLUDE('filename'),ONCE`
 - The `,ONCE` attribute prevents duplicate inclusion if the file is included multiple times
+- The compiler makes **multiple passes** over the source files, so depending on where an INCLUDE sits it can be processed more than once — always use `,ONCE` on header-style includes to avoid duplicate-declaration errors
+- Class header (`.inc`) files conventionally carry their own OMIT-based include guard as well — see the Include-Guard Idiom under OMIT and COMPILE
 - Include files are processed at compile time, inserting their contents at the point of inclusion
 - Example:
-  ```clarion
+```clarion
     PROGRAM
 INCLUDE('EQUATES.EQU'),ONCE
 INCLUDE('PROTOTYPES.INC'),ONCE
 GlobalVar LONG
     CODE
     ! Program code
-  ```
+```
 
 #### Include File Example
 ```clarion
@@ -173,7 +175,7 @@ UtilityProc PROCEDURE()
 - These keywords/terminators must be indented (at least one space)
 - Best practice: Follow the Clarion IDE formatter conventions for indentation
 - Examples:
-  ```clarion
+```clarion
   MyProc PROCEDURE()
 LocalVar LONG
     CODE
@@ -185,7 +187,7 @@ LocalVar LONG
 MyData GROUP
 Field1 LONG
   END            ! END terminator - indented, not at column 0
-  ```
+```
 
 ### Column 0 vs Indented Elements Summary
 | Must be at Column 0 | Must be Indented (NOT column 0) |
@@ -200,7 +202,7 @@ Field1 LONG
 - **Procedures and methods never use a DATA keyword** - everything before CODE is considered a data definition
 - The CODE keyword marks the beginning of executable statements
 - Example:
-  ```clarion
+```clarion
   MyProc PROCEDURE()
 ! Everything here is data definition (no DATA keyword needed)
 LocalVar LONG
@@ -209,7 +211,7 @@ TempString STRING(100)
     ! Executable statements go here
     LocalVar = 10
     RETURN
-  ```
+```
 
 ## Data Declaration Areas and Scope
 
@@ -306,6 +308,314 @@ CODE]
   - If the ROUTINE does NOT have a DATA statement, CODE is not required and all statements are compiled as code
   - **Clarion#**: DATA and CODE keywords are required
 - **Visibility**: All variables visible to the containing PROCEDURE are available in the ROUTINE (Procedure Local, Module Local, and Global data)
+- **Implicit variables** (`Name#`, `Name# Clarion Language Reference
+
+## Character Encoding and Case Sensitivity
+
+### ANSI/ASCII Only
+- **Clarion source files MUST use ANSI/ASCII characters only**
+- **Unicode is strictly NOT allowed**
+- All source code, comments, and string literals must be ANSI/ASCII
+- This includes:
+  - Variable names
+  - Procedure names
+  - Comments
+  - String constants
+  - All program text
+
+### Case Sensitivity
+- **Clarion is case-insensitive** for keywords, labels, and identifiers
+- `IF`, `if`, and `If` are all equivalent
+- Variable names, procedure names, labels are case-insensitive
+- `MyVariable`, `myvariable`, and `MYVARIABLE` refer to the same variable
+- String literals ARE case-sensitive: `'Hello'` ≠ `'hello'`
+
+### Array Indexing and String Slicing
+- **Square brackets `[]`** are used for array/string indexing and slicing
+- **Syntax**: `Variable[index]` or `Variable[start : end]`
+- Arrays are 1-based (first element is index 1)
+- Examples:
+```clarion
+  MyArray[5]              ! Access element 5
+  MyString[1 : 10]        ! Substring from position 1 to 10
+  MyQueue[Index].Field    ! Access field in queue element
+  MyArray[i + 1]          ! Expression as index
+```
+
+## Source File Structure
+
+### Required First Statement
+- Every **compilable** Clarion source file (compiled directly as part of a project) must begin with either `PROGRAM` or `MEMBER` as the first statement
+- **PROGRAM or MEMBER must be on line 1 (the very first line of the file)**
+- **No comments or any other content is allowed before PROGRAM/MEMBER**
+- **Best practice**: Indent PROGRAM/MEMBER (not at column 0) - even the Clarion IDE formatter moves them away from column 0
+- Required for compilation in a `.cwproj` file (Clarion uses MSBuild)
+
+### Include Files
+- Include files (`.inc`, `.equ`, or other extensions) do NOT require `PROGRAM` or `MEMBER` statements
+- Include files are inserted into other source files using the `INCLUDE` statement
+- Include files can contain:
+  - Data declarations
+  - Equates (constants)
+  - Procedure prototypes
+  - MAP structures
+  - Any valid Clarion code that can be inserted at the include point
+
+#### INCLUDE Statement
+- Syntax: `INCLUDE('filename')` or `INCLUDE('filename'),ONCE`
+- The `,ONCE` attribute prevents duplicate inclusion if the file is included multiple times
+- Include files are processed at compile time, inserting their contents at the point of inclusion
+- Example:
+```clarion
+    PROGRAM
+INCLUDE('EQUATES.EQU'),ONCE
+INCLUDE('PROTOTYPES.INC'),ONCE
+GlobalVar LONG
+    CODE
+    ! Program code
+```
+
+#### Include File Example
+```clarion
+! File: CONSTANTS.EQU
+! This file does NOT need PROGRAM or MEMBER
+MaxRecords EQUATE(1000)
+AppTitle   EQUATE('My Application')
+```
+
+```clarion
+! File: MYPROCS.INC
+! This file does NOT need PROGRAM or MEMBER
+  MAP
+MODULE('KERNEL32')
+  GetTickCount PROCEDURE(),ULONG
+  END
+  END
+```
+
+### PROGRAM
+- Indicates the source file contains the main program entry point
+- Syntax: `PROGRAM`
+- Only one PROGRAM file per application
+
+### MEMBER
+- Required as the first statement in any source file that is not a PROGRAM file
+- Used for source modules containing procedures called by a PROGRAM
+- Syntax: `MEMBER` or `MEMBER('program')`
+
+#### MEMBER Syntax and Usage
+```clarion
+  MEMBER[(program)]
+  [MAP
+  [MODULE('library')
+    ExternalProc PROCEDURE()
+  END]
+  LocalProc PROCEDURE()
+  END]
+[local data declarations]
+[procedures]
+```
+
+#### MEMBER Parameters
+- **program** (optional): String constant containing the filename (without extension) of the PROGRAM source file
+  - If omitted, creates a "universal member module" that can be compiled in any program by adding it to the project
+  - If omitted, you must have a MAP structure that prototypes the procedures it contains
+
+#### MEMBER Structure Rules
+1. **Local MAP**: May contain a local MAP structure with procedure declarations
+   - Procedures declared in this MAP are available only to other procedures in the same MEMBER module
+   - If source code for a procedure is in a separate file, the prototype must be in a MODULE structure within the MAP
+   
+2. **Local Data**: Data declared after MEMBER and before the first PROCEDURE statement is Member Local data
+   - Can only be accessed by procedures within the module (unless passed as a parameter)
+   - Memory allocation is Static
+   
+3. **Procedures**: Source code for the procedures in the MEMBER module
+
+#### MEMBER Examples
+```clarion
+! Universal member module
+  MEMBER
+  MAP
+LocalHelper PROCEDURE(LONG pValue)
+  END
+SharedData LONG,STATIC
+
+LocalHelper PROCEDURE(LONG pValue)
+  CODE
+  RETURN pValue * 2
+
+MainProc PROCEDURE()
+  CODE
+  SharedData = LocalHelper(10)
+  RETURN
+```
+
+```clarion
+! Member bound to specific program
+  MEMBER('MyApp')
+  MAP
+MODULE('KERNEL32')
+  GetTickCount PROCEDURE(),ULONG
+  END
+UtilityProc PROCEDURE()
+  END
+
+UtilityProc PROCEDURE()
+  CODE
+  MESSAGE('Tick count: ' & GetTickCount())
+  RETURN
+```
+
+## Column Rules and Source Code Structure
+
+### Column 0 (Column One) Rules
+- **All labels must start at column 0** (first column)
+- Labels include:
+  - Variable definitions
+  - Procedure declarations
+  - Procedure implementations
+  - Member implementations/definitions
+  - Data structure declarations (GROUP, QUEUE, FILE, etc.)
+
+### Keywords That Must NOT Be at Column 0
+- **MAP, END, and dot (.) terminators must NOT be at column 0**
+- These keywords/terminators must be indented (at least one space)
+- Best practice: Follow the Clarion IDE formatter conventions for indentation
+- Examples:
+```clarion
+  MyProc PROCEDURE()
+LocalVar LONG
+    CODE
+    IF x > 0 THEN
+      y = 1
+    .              ! Dot terminator - indented, not at column 0
+    RETURN
+  
+MyData GROUP
+Field1 LONG
+  END            ! END terminator - indented, not at column 0
+```
+
+### Column 0 vs Indented Elements Summary
+| Must be at Column 0 | Must be Indented (NOT column 0) |
+|---------------------|----------------------------------|
+| Variable labels | MAP |
+| Procedure names | END |
+| GROUP/QUEUE/FILE labels | Dot (.) terminators |
+| ROUTINE labels | Module-level: PROGRAM, MEMBER (best practice) |
+
+### CODE Section Rule
+- In PROCEDURE/MEMBER implementations, **all data definitions must appear before the CODE statement**
+- **Procedures and methods never use a DATA keyword** - everything before CODE is considered a data definition
+- The CODE keyword marks the beginning of executable statements
+- Example:
+```clarion
+  MyProc PROCEDURE()
+! Everything here is data definition (no DATA keyword needed)
+LocalVar LONG
+TempString STRING(100)
+    CODE
+    ! Executable statements go here
+    LocalVar = 10
+    RETURN
+```
+
+## Data Declaration Areas and Scope
+
+There are four general areas where data can be declared in a Clarion program:
+
+### 1. Global Data (PROGRAM Module)
+- **Location**: In the PROGRAM module, after the keyword PROGRAM and before the CODE statement
+- **Visibility**: Visible to every PROCEDURE in the PROGRAM
+- **Scope**: Always in scope
+- **Memory Allocation**: Static memory
+- **Availability**: Available to every PROCEDURE in the PROGRAM
+
+```clarion
+  PROGRAM
+GlobalCounter LONG
+GlobalName STRING(100)
+  CODE
+  ! Program code
+```
+
+### 2. Module Data (MEMBER Module)
+- **Location**: In a MEMBER module, after the keyword MEMBER and before the first PROCEDURE statement
+- **Visibility**: Visible only to the set of PROCEDUREs contained in the MEMBER module
+- **Scope**: Comes into scope when any PROCEDURE in the MODULE is called
+- **Memory Allocation**: Static memory
+- **Parameters**: May be passed as a parameter to PROCEDUREs in other MEMBER modules, if required
+
+```clarion
+  MEMBER('MyApp')
+ModuleCounter LONG
+ModuleData STRING(50)
+
+MyProc PROCEDURE()
+  CODE
+  ModuleCounter += 1
+```
+
+### 3. Local Data (PROCEDURE)
+- **Location**: In a PROCEDURE, after the keyword PROCEDURE and before the CODE statement
+- **Important**: Procedures do NOT use a DATA keyword; everything before CODE is considered a data definition
+- **Visibility**: Visible only within the PROCEDURE in which it is declared, or any Local Derived Methods declared within the PROCEDURE
+- **Scope**: Comes into scope when the PROCEDURE is called; goes out of scope when a RETURN statement executes
+- **Memory Allocation**: Dynamic memory
+  - Stack allocation for variables smaller than the stack threshold (5K default)
+  - Heap allocation for variables larger than the threshold
+  - Can be overridden with the STATIC attribute to make values persistent between calls
+  - FILE declarations are always allocated static memory (on the heap), even in Local Data sections
+- **Parameters**: May be passed as a parameter to any other PROCEDURE
+- **Recursion**: Allows true recursion, receiving a new copy of local variables each time called
+
+```clarion
+MyProc PROCEDURE(LONG pParam)
+! Everything here is data definition (no DATA keyword)
+LocalVar LONG
+LocalStr STRING(100)
+StaticVar LONG,STATIC        ! Persists between calls
+LocalFile FILE,DRIVER('DOS') ! Always static/heap allocation
+  CODE
+  ! Executable statements start here
+  LocalVar = pParam
+  RETURN
+```
+
+### 4. Routine Local Data (ROUTINE)
+- **Location**: In a ROUTINE, after the keyword DATA and before the CODE statement
+- **Visibility**: Visible only within the ROUTINE in which it is declared
+- **Scope**: Comes into scope when the ROUTINE is called; goes out of scope when an EXIT statement executes
+- **Memory Allocation**: Dynamic memory
+  - Stack allocation for variables smaller than the stack threshold (5K default)
+  - Heap allocation for variables larger than the threshold
+- **Parameters**: May be passed as a parameter to any PROCEDURE
+- **Name Scope**: ROUTINE has its own name scope; labels may duplicate variable names used in other ROUTINEs or the containing procedure
+- **Restrictions**: Variables declared in a ROUTINE may NOT have the STATIC or THREAD attributes
+
+#### ROUTINE Syntax
+```clarion
+RoutineLabel ROUTINE
+[DATA
+[local data declarations]
+CODE]
+[statements]
+```
+
+#### ROUTINE Rules
+- **Location**: Must be at the end of the CODE section of the PROCEDURE to which it belongs
+- **Calling**: Called using `DO RoutineLabel`
+- **Termination**: A ROUTINE is terminated by:
+  - End of source module
+  - Another ROUTINE or PROCEDURE declaration
+  - Implicit EXIT at the end of the routine implementation (EXIT keyword not required)
+  - Explicit EXIT statement (only needed to exit early from the routine)
+- **DATA/CODE Keywords**:
+  - If the ROUTINE has a DATA statement as the first entry after the label, then CODE is required before executable statements
+  - If the ROUTINE does NOT have a DATA statement, CODE is not required and all statements are compiled as code
+  - **Clarion#**: DATA and CODE keywords are required
+, `Name"`): variables declared explicitly in a ROUTINE's DATA section are visible in that ROUTINE only, but the scope of *implicit* variables used in routine code depends on the `local_implicits` project define — when TRUE they are local to the ROUTINE; when FALSE (the **default**) they share the owning procedure's scope and are common to all its routines. (Per compiler engineer Alexey Solovjev — [ClarionHub explanation](https://clarionhub.com/t/implicit-variables-big-mistake-or-bad-idea/5857/9).)
 
 #### ROUTINE Examples
 ```clarion
@@ -363,13 +673,13 @@ CheckRoutine ROUTINE
 - When `?` appears as a **single character in column 0** (column one), the following statement only executes in DEBUG mode
 - `?` is also used to begin field equate labels in other contexts
 - Example:
-  ```clarion
+```clarion
   MyProc PROCEDURE()
     CODE
     x = 10
 ?  Message('Debug mode: x = ' & x)  ! Only executes in DEBUG mode
     RETURN
-  ```
+```
 
 ## Dot (.) as Structure Terminator
 
@@ -377,7 +687,7 @@ CheckRoutine ROUTINE
 - The dot can appear on the same line as the structure or on a separate line by itself
 - Any structure that normally requires `END` can use a dot instead
 - Examples:
-  ```clarion
+```clarion
   ! IF statement with dot on same line
   IF A = B THEN C = D.
   
@@ -398,33 +708,34 @@ Field2 STRING(20)
     x += 1
     IF x > 10 THEN BREAK.
   .
-  ```
+```
 
 ## Semicolon (;) as Statement Separator
 
 - A semicolon `;` separates multiple statements on the same line
 - Allows writing compact code with multiple statements per line
 - **Required** when multiple statements appear on the same line (space alone is not sufficient)
-- Exception: `END` keyword can follow a statement with just a space separator
+- Exception: `END` — or a period `.`, which is exactly equivalent to `END` — can follow a statement with just a space separator
 - Examples:
-  ```clarion
+```clarion
   ! Multiple statements require semicolons
   a = 1; b = 2; c = 3
   
-  ! END can follow with just a space (no semicolon needed)
+  ! END or dot (.) can follow with just a space (no semicolon needed)
   IF A = B THEN Message('Equal') END
-  ```
+  IF A = B THEN Message('Equal') .    ! identical - . is END
+```
 
 ## Line Breaks
 
 - By default, line breaks act as statement terminators
 - Multiple statements can appear on separate lines without explicit terminators
 - Example:
-  ```clarion
+```clarion
   x = 5
   y = 10
   z = 15
-  ```
+```
 
 ## Procedures
 
@@ -524,6 +835,8 @@ The following structures **require** an `END` statement (or `.` terminator) to c
   1. `END` or `.` keyword
   2. `WHILE condition` - post-fix loop condition (evaluates at end of loop)
   3. `UNTIL condition` - post-fix loop condition (evaluates at end of loop)
+- Inside a LOOP (or ACCEPT), `BREAK` immediately leaves the loop and `CYCLE` jumps back to the top for the next iteration
+- Both accept an optional label of an enclosing labelled LOOP — `BREAK label` / `CYCLE label` — to control an outer loop from inside a nested one
 
 ```clarion
 ! Standard LOOP with END
@@ -617,6 +930,10 @@ END
 
 ### Data Structures That Require END
 
+All the structures below are terminated by `END` **or** a period `.` — the two are interchangeable.
+
+A structure **type** must be declared *before* it is referenced: a structure that embeds another via `LIKE(SomeType)` (or uses a `,TYPE`d GROUP/QUEUE) requires that type to appear earlier in the source.
+
 #### GROUP
 ```clarion
 GroupName GROUP
@@ -692,14 +1009,22 @@ MODULE('library')
 a = 1  ! This is also a comment
 ```
 
-### Multi-line Comments (Documentation)
-- Use `|` for documentation comments
-- Typically used before procedures or data declarations
+### Multi-line Comments
+- Clarion has **no block-comment syntax** — every comment line starts with `!`
+- Multi-line documentation is written as consecutive `!` lines:
 ```clarion
-|PROCEDURE: MyProc
-|PURPOSE: Does something important
-|PARAMETERS: None
+! PROCEDURE: MyProc
+! PURPOSE:   Does something important
+! PARAMETERS: none
 MyProc PROCEDURE()
+```
+
+### Line Continuation (|)
+- `|` at the end of a line continues the statement on the next line — commonly used to keep long declarations and argument lists readable
+- `&|` continues a string concatenation across lines:
+```clarion
+Msg  STRING('first part of the text ' &|
+            'second part of the text')
 ```
 
 ## File Extensions
@@ -707,6 +1032,7 @@ MyProc PROCEDURE()
 - `.clw` - Clarion source files
 - `.inc` - Clarion include files
 - `.equ` - Clarion equate files (constants)
+- `.int` - interface definition files (INTERFACE declarations referenced by class headers, e.g. ABC's `ABAPI.INT`)
 
 ## Common Keywords
 
@@ -765,24 +1091,39 @@ MyProc PROCEDURE()
 
 ### MAP Scope Levels
 
+**Multiple `MAP` structures are legal in the same source file** — the compiler merges them all, and the same MODULE may appear in several MAPs (declarations accumulate). Useful for grouping prototypes by API:
+
+```clarion
+  MAP
+MODULE('TheSame.lib')
+  APIName1 PROCEDURE()
+  END
+  END
+  MAP
+MODULE('TheSame.lib')
+  APIName2 PROCEDURE()
+  END
+  END
+```
+
 #### 1. Global MAP (PROGRAM Module)
 - Declared in the PROGRAM source module
 - Prototypes are available throughout the entire program
 - Example:
-  ```clarion
+```clarion
     PROGRAM
   MAP
 LoadIt PROCEDURE
 SaveIt PROCEDURE(STRING pFilename)
   END
-  ```
+```
 
 #### 2. Module MAP (MEMBER Module)
 - Declared in a MEMBER module
 - Prototypes are explicitly available only in that MEMBER module
 - The same prototypes may be placed in multiple MEMBER modules to make them available in each
 - Example:
-  ```clarion
+```clarion
     MEMBER('Sample')
   MAP
 ComputeIt PROCEDURE
@@ -793,20 +1134,20 @@ ComputeIt PROCEDURE
 LOC:Var LONG
     CODE
     ! Implementation
-  ```
+```
 
 #### 3. Local MAP (PROCEDURE)
 - Declared within a PROCEDURE
 - Prototypes are available only within that PROCEDURE
 - Example:
-  ```clarion
+```clarion
   MyProc PROCEDURE()
   MAP
 LocalHelper PROCEDURE(STRING pData)
   END
     CODE
     LocalHelper('test')
-  ```
+```
 
 ### MODULE Structure Within MAP
 - MODULE declares an external source module that contains procedure definitions
@@ -815,20 +1156,20 @@ LocalHelper PROCEDURE(STRING pData)
   - **Inside MAP**: MODULE must be terminated with `END`
   - **Inside CLASS**: MODULE does NOT require a terminator
 - Syntax:
-  ```clarion
+```clarion
   MAP
 MODULE('library_name')
   ExternalProc PROCEDURE([parameters])
   END              ! MODULE END required inside MAP
   END              ! MAP END
-  ```
-  ```clarion
+```
+```clarion
   MyClass CLASS
 MODULE('library_name')
   ExternalProc PROCEDURE([parameters])
   ! No END for MODULE inside CLASS
   END              ! CLASS END only
-  ```
+```
 
 ### Automatic Includes
 - **BUILTINS.CLW**: Automatically included in every PROGRAM's MAP structure by the compiler
@@ -893,7 +1234,7 @@ LOC:Var LONG
   - Can have other text before or after it
 - **The entire terminating line is included in the OMIT/COMPILE block**
 - Examples:
-  ```clarion
+```clarion
   OMIT('**END**')
     code here
   **END**                    ! ✅ Valid - exact match
@@ -913,7 +1254,7 @@ LOC:Var LONG
   OMIT('EndOfFile')
     code here
   ! EndOfFile                ! ✅ Valid - string found in comment
-  ```
+```
 
 #### OMIT Examples
 ```clarion
@@ -941,6 +1282,33 @@ OnceOnly EQUATE(1)            ! Defined after OMIT
 ! EndOfFile
 ```
 
+#### Include-Guard Idiom (class headers)
+A class `.inc` guards itself against multiple inclusion by OMITting its own body when a marker EQUATE is already defined — the standard pattern produced by class templates (`!ABCIncludeFile`):
+
+```clarion
+! File: T2.INC - class header
+  OMIT('_EndOfInclude_',_T2Present_)
+_T2Present_  EQUATE(1)
+
+ClassName    CLASS,TYPE,MODULE('T2.CLW'),LINK('T2.CLW')
+DoIt           PROCEDURE()
+             END
+  _EndOfInclude_
+```
+
+The first inclusion defines `_T2Present_`; every later inclusion OMITs the whole body. This complements `,ONCE` — the guard also protects when the same header is reached through different paths or modules.
+
+When a class is split across files, the implementation module ties back to its own header:
+
+```clarion
+! File: T2.CLW - class implementation
+  MEMBER
+  INCLUDE('T2.INC'),ONCE
+
+ClassName.DoIt PROCEDURE()
+  CODE
+```
+
 ### COMPILE Directive
 - Includes a block of source code in compilation (opposite of OMIT)
 - Syntax: `COMPILE(terminator [,expression])`
@@ -962,6 +1330,8 @@ COMPILE('EndDemoChk',Demo = 1)  ! Compile when Demo is on
   DO DemoCheck
 ! EndDemoChk
 ```
+
+In real projects the controlling symbol usually is **not** an EQUATE in source but a **project define** — set under Project Properties → Defines (`DefineConstants` in the `.cwproj`, e.g. `Demo=>1`) so builds switch configurations without editing source.
 
 ### Supported Conditional Operators
 Both OMIT and COMPILE support these comparison operators:
@@ -1068,7 +1438,6 @@ LogError           PROCEDURE(STRING pError)
 | Implementations | External (in MEMBER files) | Can be external (MODULE) or inline |
 | Termination | Requires END | Requires END or . |
 | MODULE Inside | MODULE needs END | MODULE does NOT need END |
-```
 
 #### MAP with MODULE for External Libraries
 ```clarion
