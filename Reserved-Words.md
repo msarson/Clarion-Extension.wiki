@@ -13,6 +13,7 @@ Everything on this page was settled by **compiling it**, on Clarion 10 (10.0.125
 - **A keyword can start a statement in column 1** (`OF 1`, `END`), because it cannot be a label there.
 - **A keyword can be the prefix of a colon label** (`Return:NotSet`).
 - **Everything else in the help's lists is not reserved at all**: WINDOW, CLASS, QUEUE, SELF, PARENT and the rest can label anything, a PROCEDURE included; so can CODE, DATA, NULL and THROW.
+- **But SELF, PARENT and NULL are system intrinsics**: reusing them as a method's parameter or local (SELF, PARENT) or a procedure's name (NULL) draws a warning, and a SELF or PARENT so declared hides the real one — see [below](#self-parent-and-null-are-intrinsics).
 
 ---
 
@@ -111,6 +112,8 @@ Null       BYTE                ! ✅
 Throw      PROCEDURE           ! ✅ (ABC's own classes have a Throw method)
 ```
 
+NULL as the name of a PROCEDURE or method builds with a warning — see [SELF, PARENT and NULL are intrinsics](#self-parent-and-null-are-intrinsics).
+
 ### The "not a PROCEDURE" list
 
 The help's second list — APPLICATION, CLASS, DETAIL, FILE, FOOTER, FORM, GROUP, HEADER, ITEM, ITEMIZE, JOIN, MAP, MENU, MENUBAR, MODULE, OLE, OPTION, QUEUE, PARENT, RECORD, REPORT, SELF, SHEET, TAB, TOOLBAR, VIEW, WINDOW — says these may label data but not a PROCEDURE. Neither compiler enforces that: all 27 build in every place tested, a global PROCEDURE's label included.
@@ -124,9 +127,29 @@ Window PROCEDURE
   CODE
 ```
 
-The help's note that SELF and PARENT cannot name a method's local variables or parameters does not hold either: both build there.
-
 The test declares such a PROCEDURE and does not call it. Calling a procedure named `Window` or `Class` may be awkward; declaring it is legal.
+
+### SELF, PARENT and NULL are intrinsics
+
+SELF, PARENT and NULL are what the compiler calls **system intrinsics**. Reusing one compiles, but with a warning; for SELF and PARENT the new name then **hides** the intrinsic (a procedure named `Null` did not stop `Ref &= NULL` compiling — checked at compile time only):
+
+| Where | Warning |
+|---|---|
+| SELF or PARENT as a method's **parameter** or **local variable** | `Redefining system intrinsic: SELF` / `PARENT` |
+| NULL as the name of a **PROCEDURE** or **method** | `Redefining system intrinsic: NULL` |
+
+Everywhere else — global or local data, a GROUP field, a global PROCEDURE named Self or Parent — they build with no warning.
+
+The hiding is real. Inside a method that declares a `Self` local, `SELF` means that local, not the object:
+
+```clarion
+Shape.Fill PROCEDURE
+Self     LONG                  ! ⚠️ Redefining system intrinsic: SELF
+  CODE
+  SELF.Draw(1)                 ! ❌ Field not found: DRAW / Unknown procedure label
+```
+
+Other methods of the class keep the real SELF. So the help's advice that SELF and PARENT should not name a method's locals or parameters is right in effect — "cannot" is just not what happens.
 
 ---
 
