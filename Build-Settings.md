@@ -1,6 +1,6 @@
 # Clarion Build Settings
 
-This document describes the build output configuration options available in the Clarion Extension v0.7.1 and later.
+This page describes the build and run settings of the Clarion Extension (current as of 1.0.6). The full list of settings is in the [Settings Reference](https://github.com/msarson/Clarion-Extension/blob/master/docs/reference/settings.md).
 
 ## Overview
 
@@ -52,6 +52,35 @@ Controls whether build output is also shown in the Output panel.
 
 - **false** (default): Build output is only processed for the Problems panel.
 - **true**: Build output is also shown in a dedicated "Clarion Build" channel in the Output panel.
+
+### Save Before Build
+
+```json
+"clarion.saveBeforeBuild": true | false
+```
+
+- **true** (default): All unsaved files are saved before any build, so the compiler always sees the latest content.
+- **false**: Build what is on disk.
+
+### Custom Run Command
+
+What **Run Without Debugging** (`Ctrl+F5`) executes instead of the project's output exe.
+
+```json
+"clarion.run.command": ""
+```
+
+- **""** (default): Run the startup project's output exe.
+- **A command**: Run it in a PowerShell terminal, from the project folder. `${exe}` (the output exe), `${projectDir}` and `${args}` (the project's start arguments) are substituted, for example `& "${projectDir}\CopyRun.bat"`. Each run replaces the previous Run terminal for the same program. Debug (`F5`) still starts the exe itself.
+
+## The Actions Panel
+
+The **Actions** panel at the top of the Clarion Tools sidebar shows these settings and lets you change them without opening Settings:
+
+- **Build log** — whether the log is kept; click to open the last log, or to keep / stop keeping it (`clarion.build.preserveLogFile`)
+- **Startup** — the project Run and Debug start; click to choose another
+- **Run** — shown when `clarion.run.command` is set; click to edit it
+- **Settings** — opens the Clarion build settings
 
 ## How to Configure
 
@@ -122,7 +151,7 @@ If you're not seeing any build output or errors:
 
 1. Set `clarion.build.revealOutput` to "always" to see the raw build output
 2. Set `clarion.build.preserveLogFile` to true to inspect the log file
-3. Check if the build output matches the expected patterns for the problem matcher
+3. Errors and warnings are read from the build log into the Problems panel, on the file and line the compiler names (an error that names a file but no line lands on that file's first line). **Clarion: Clear Build Results** removes them; they are also cleared when another build task starts
 
 If the build seems to succeed but you can't see any output:
 
