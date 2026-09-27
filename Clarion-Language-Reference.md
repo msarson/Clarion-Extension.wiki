@@ -60,8 +60,8 @@
 - Example:
 ```clarion
     PROGRAM
-INCLUDE('EQUATES.EQU'),ONCE
-INCLUDE('PROTOTYPES.INC'),ONCE
+  INCLUDE('EQUATES.EQU'),ONCE
+  INCLUDE('PROTOTYPES.INC'),ONCE
 GlobalVar LONG
     CODE
     ! Program code
@@ -79,10 +79,10 @@ AppTitle   EQUATE('My Application')
 ! File: MYPROCS.INC
 ! This file does NOT need PROGRAM or MEMBER
   MAP
-MODULE('KERNEL32')
-  GetTickCount PROCEDURE(),ULONG
-  END
-  END
+  MODULE('KERNEL32')
+GetTickCount PROCEDURE(),ULONG
+    END
+    END
 ```
 
 ### PROGRAM
@@ -100,9 +100,9 @@ MODULE('KERNEL32')
   MEMBER[(program)]
   [MAP
   [MODULE('library')
-    ExternalProc PROCEDURE()
+ExternalProc PROCEDURE()
   END]
-  LocalProc PROCEDURE()
+LocalProc PROCEDURE()
   END]
 [local data declarations]
 [procedures]
@@ -147,16 +147,16 @@ MainProc PROCEDURE()
 ! Member bound to specific program
   MEMBER('MyApp')
   MAP
-MODULE('KERNEL32')
-  GetTickCount PROCEDURE(),ULONG
-  END
+  MODULE('KERNEL32')
+GetTickCount PROCEDURE(),ULONG
+    END
 UtilityProc PROCEDURE()
-  END
+    END
 
 UtilityProc PROCEDURE()
-  CODE
-  MESSAGE('Tick count: ' & GetTickCount())
-  RETURN
+    CODE
+    MESSAGE('Tick count: ' & GetTickCount())
+    RETURN
 ```
 
 ## Column Rules and Source Code Structure
@@ -176,7 +176,7 @@ UtilityProc PROCEDURE()
 - Best practice: Follow the Clarion IDE formatter conventions for indentation
 - Examples:
 ```clarion
-  MyProc PROCEDURE()
+MyProc PROCEDURE()
 LocalVar LONG
     CODE
     IF x > 0 THEN
@@ -203,7 +203,7 @@ Field1 LONG
 - The CODE keyword marks the beginning of executable statements
 - Example:
 ```clarion
-  MyProc PROCEDURE()
+MyProc PROCEDURE()
 ! Everything here is data definition (no DATA keyword needed)
 LocalVar LONG
 TempString STRING(100)
@@ -291,8 +291,8 @@ LocalFile FILE,DRIVER('DOS') ! Always static/heap allocation
 RoutineLabel ROUTINE
 [DATA
 [local data declarations]
-CODE]
-[statements]
+  CODE]
+  [statements]
 ```
 
 #### ROUTINE Rules
@@ -368,8 +368,8 @@ CODE]
 - Example:
 ```clarion
     PROGRAM
-INCLUDE('EQUATES.EQU'),ONCE
-INCLUDE('PROTOTYPES.INC'),ONCE
+  INCLUDE('EQUATES.EQU'),ONCE
+  INCLUDE('PROTOTYPES.INC'),ONCE
 GlobalVar LONG
     CODE
     ! Program code
@@ -387,10 +387,10 @@ AppTitle   EQUATE('My Application')
 ! File: MYPROCS.INC
 ! This file does NOT need PROGRAM or MEMBER
   MAP
-MODULE('KERNEL32')
-  GetTickCount PROCEDURE(),ULONG
-  END
-  END
+  MODULE('KERNEL32')
+GetTickCount PROCEDURE(),ULONG
+    END
+    END
 ```
 
 ### PROGRAM
@@ -408,9 +408,9 @@ MODULE('KERNEL32')
   MEMBER[(program)]
   [MAP
   [MODULE('library')
-    ExternalProc PROCEDURE()
+ExternalProc PROCEDURE()
   END]
-  LocalProc PROCEDURE()
+LocalProc PROCEDURE()
   END]
 [local data declarations]
 [procedures]
@@ -455,16 +455,16 @@ MainProc PROCEDURE()
 ! Member bound to specific program
   MEMBER('MyApp')
   MAP
-MODULE('KERNEL32')
-  GetTickCount PROCEDURE(),ULONG
-  END
+  MODULE('KERNEL32')
+GetTickCount PROCEDURE(),ULONG
+    END
 UtilityProc PROCEDURE()
-  END
+    END
 
 UtilityProc PROCEDURE()
-  CODE
-  MESSAGE('Tick count: ' & GetTickCount())
-  RETURN
+    CODE
+    MESSAGE('Tick count: ' & GetTickCount())
+    RETURN
 ```
 
 ## Column Rules and Source Code Structure
@@ -484,7 +484,7 @@ UtilityProc PROCEDURE()
 - Best practice: Follow the Clarion IDE formatter conventions for indentation
 - Examples:
 ```clarion
-  MyProc PROCEDURE()
+MyProc PROCEDURE()
 LocalVar LONG
     CODE
     IF x > 0 THEN
@@ -511,7 +511,7 @@ Field1 LONG
 - The CODE keyword marks the beginning of executable statements
 - Example:
 ```clarion
-  MyProc PROCEDURE()
+MyProc PROCEDURE()
 ! Everything here is data definition (no DATA keyword needed)
 LocalVar LONG
 TempString STRING(100)
@@ -599,8 +599,8 @@ LocalFile FILE,DRIVER('DOS') ! Always static/heap allocation
 RoutineLabel ROUTINE
 [DATA
 [local data declarations]
-CODE]
-[statements]
+  CODE]
+  [statements]
 ```
 
 #### ROUTINE Rules
@@ -629,13 +629,13 @@ ProcVar LONG
   
 ! ROUTINE with local data (requires DATA and CODE)
 MyRoutine ROUTINE
-DATA
+  DATA
 RoutineVar LONG              ! Separate scope from ProcVar
 ProcVar    STRING(20)        ! Legal: duplicates procedure's ProcVar name
-CODE
-  RoutineVar = 5
-  ProcVar = 'Text'           ! This is the STRING, not the LONG
-  ! Implicit EXIT here (no EXIT keyword needed)
+  CODE
+    RoutineVar = 5
+    ProcVar = 'Text'           ! This is the STRING, not the LONG
+    ! Implicit EXIT here (no EXIT keyword needed)
 
 ! ROUTINE without local data (no DATA/CODE needed)
 SimpleRoutine ROUTINE
@@ -674,7 +674,7 @@ CheckRoutine ROUTINE
 - `?` is also used to begin field equate labels in other contexts
 - Example:
 ```clarion
-  MyProc PROCEDURE()
+MyProc PROCEDURE()
     CODE
     x = 10
 ?  Message('Debug mode: x = ' & x)  ! Only executes in DEBUG mode
@@ -695,10 +695,10 @@ CheckRoutine ROUTINE
   IF A = B THEN Message('Equal') END
   
   ! GROUP with dot on same line
-  MyGroup GROUP(DerivedGroupType).
+MyGroup GROUP(DerivedGroupType).
   
   ! GROUP with dot on separate line
-  MyGroup GROUP
+MyGroup GROUP
 Field1 LONG
 Field2 STRING(20)
   .
@@ -811,20 +811,20 @@ AnotherProc PROCEDURE()
 Examples:
 ```clarion
 ! Inline dot terminator
-IF x > 10 THEN y = 5.
+  IF x > 10 THEN y = 5.
 
 ! Dot on its own line
-IF a = 1
-  b = 2
-  c = 3
-.
+  IF a = 1
+    b = 2
+    c = 3
+  .
 
 ! Nested structures with mixed END and dot
-IF condition1
-  LOOP
-    IF condition2 THEN BREAK.
-  END
-.
+  IF condition1
+    LOOP
+      IF condition2 THEN BREAK.
+    END
+  .
 ```
 
 ### Control Structures
@@ -840,29 +840,29 @@ The following structures **require** an `END` statement (or `.` terminator) to c
 
 ```clarion
 ! Standard LOOP with END
-LOOP
-  [statements]
-END
+  LOOP
+    [statements]
+  END
 
 ! LOOP with WHILE terminator
-LOOP
-  [statements]
-WHILE condition
+  LOOP
+    [statements]
+  WHILE condition
 
 ! LOOP with UNTIL terminator  
-LOOP
-  [statements]
-UNTIL condition
+  LOOP
+    [statements]
+  UNTIL condition
 
 ! FOR-style LOOP with counter
-LOOP x = 1 TO 10
-  [statements]
-END
+  LOOP x = 1 TO 10
+    [statements]
+  END
 
 ! FOR-style with WHILE/UNTIL
-LOOP x = 1 TO 10 BY 2
-  [statements]
-WHILE condition
+  LOOP x = 1 TO 10 BY 2
+    [statements]
+  WHILE condition
 ```
 
 **Important**: `WHILE` and `UNTIL` are loop terminators when they appear at the LOOP level, not conditions inside the loop body.
@@ -881,51 +881,51 @@ WHILE condition
     - `IF a = 1 THEN` followed by statements on next lines
 
 ```clarion
-IF condition
-  [statements]
-ELSIF condition
-  [statements]
-ELSE
-  [statements]
-END
+  IF condition
+    [statements]
+  ELSIF condition
+    [statements]
+  ELSE
+    [statements]
+  END
 
 ! Or with dot terminator
-IF condition THEN [statement]
-  [more statements]
-.
+  IF condition THEN [statement]
+    [more statements]
+  .
 
 ! Inline forms
-IF a = 1 THEN RETURN.
-IF x > 10 THEN y = 5.
-IF valid THEN process() END
+  IF a = 1 THEN RETURN.
+  IF x > 10 THEN y = 5.
+  IF valid THEN process() END
 ```
 
 #### CASE
 ```clarion
-CASE expression
-OF value1
-  [statements]
-OF value2
-  [statements]
-ELSE
-  [statements]
-END
+  CASE expression
+  OF value1
+    [statements]
+  OF value2
+    [statements]
+  ELSE
+    [statements]
+  END
 ```
 
 #### EXECUTE
 ```clarion
-EXECUTE index
-  [statements]
-  [statements]
-  [statements]
-END
+  EXECUTE index
+    [statements]
+    [statements]
+    [statements]
+  END
 ```
 
 #### BEGIN/END (Code Block)
 ```clarion
-BEGIN
-  [statements]
-END
+  BEGIN
+    [statements]
+  END
 ```
 
 ### Data Structures That Require END
@@ -939,7 +939,7 @@ A structure **type** must be declared *before* it is referenced: a structure tha
 GroupName GROUP
 Field1 LONG
 Field2 STRING(20)
-END
+  END
 ```
 
 #### QUEUE
@@ -947,17 +947,17 @@ END
 QueueName QUEUE
 Field1 LONG
 Field2 STRING(20)
-END
+  END
 ```
 
 #### FILE
 ```clarion
 FileName FILE,DRIVER('TOPSPEED')
 Record RECORD
-  Field1 LONG
-  Field2 STRING(20)
-END
-END
+Field1 LONG
+Field2 STRING(20)
+  END
+  END
 ```
 
 #### RECORD
@@ -965,7 +965,7 @@ END
 RecordName RECORD
 Field1 LONG
 Field2 STRING(20)
-END
+  END
 ```
 
 #### CLASS
@@ -973,30 +973,30 @@ END
 ClassName CLASS
 Property1 LONG
 Method1 PROCEDURE()
-END
+  END
 ```
 
 #### INTERFACE
 ```clarion
 InterfaceName INTERFACE
 Method1 PROCEDURE()
-END
+  END
 ```
 
 #### MODULE
 ```clarion
 ModuleName MODULE('filename')
 Procedure1 PROCEDURE()
-END
+  END
 ```
 
 #### MAP
 ```clarion
   MAP
-MODULE('library')
-  ExternalProc PROCEDURE()
-  END
-  END
+  MODULE('library')
+ExternalProc PROCEDURE()
+    END
+    END
 ```
 
 ## Comments
@@ -1006,7 +1006,7 @@ MODULE('library')
 - Everything after `!` on that line is a comment
 ```clarion
 ! This is a comment
-a = 1  ! This is also a comment
+  a = 1  ! This is also a comment
 ```
 
 ### Multi-line Comments
@@ -1095,15 +1095,15 @@ Msg  STRING('first part of the text ' &|
 
 ```clarion
   MAP
-MODULE('TheSame.lib')
-  APIName1 PROCEDURE()
-  END
-  END
-  MAP
-MODULE('TheSame.lib')
-  APIName2 PROCEDURE()
-  END
-  END
+  MODULE('TheSame.lib')
+APIName1 PROCEDURE()
+    END
+    END
+    MAP
+  MODULE('TheSame.lib')
+APIName2 PROCEDURE()
+    END
+    END
 ```
 
 #### 1. Global MAP (PROGRAM Module)
@@ -1141,7 +1141,7 @@ LOC:Var LONG
 - Prototypes are available only within that PROCEDURE
 - Example:
 ```clarion
-  MyProc PROCEDURE()
+MyProc PROCEDURE()
   MAP
 LocalHelper PROCEDURE(STRING pData)
   END
@@ -1158,17 +1158,17 @@ LocalHelper PROCEDURE(STRING pData)
 - Syntax:
 ```clarion
   MAP
-MODULE('library_name')
-  ExternalProc PROCEDURE([parameters])
-  END              ! MODULE END required inside MAP
-  END              ! MAP END
+  MODULE('library_name')
+ExternalProc PROCEDURE([parameters])
+    END              ! MODULE END required inside MAP
+    END              ! MAP END
 ```
 ```clarion
-  MyClass CLASS
-MODULE('library_name')
-  ExternalProc PROCEDURE([parameters])
-  ! No END for MODULE inside CLASS
-  END              ! CLASS END only
+MyClass CLASS
+  MODULE('library_name')
+ExternalProc PROCEDURE([parameters])
+    ! No END for MODULE inside CLASS
+    END              ! CLASS END only
 ```
 
 ### Automatic Includes
@@ -1259,25 +1259,25 @@ LOC:Var LONG
 #### OMIT Examples
 ```clarion
 ! Unconditional OMIT (always omit the block)
-OMIT('**END**')
-  ! This code is never compiled
-  Message('Debug Info')
+  OMIT('**END**')
+    ! This code is never compiled
+    Message('Debug Info')
 **END**
 
 ! Conditional OMIT (omit only if _WIDTH32_ is true)
-OMIT('***',_WIDTH32_)
-  SIGNED EQUATE(SHORT)    ! Only for 16-bit
+  OMIT('***',_WIDTH32_)
+SIGNED EQUATE(SHORT)    ! Only for 16-bit
 ***
 
 ! Complex conditional with comparison operator
 Demo EQUATE(0)
-OMIT('EndDemoChk',Demo = 0)  ! Omit when Demo is off
-  DO DemoCheck
+  OMIT('EndDemoChk',Demo = 0)  ! Omit when Demo is off
+    DO DemoCheck
 ! EndDemoChk
 
 ! Conditional OMIT with undefined EQUATE
-OMIT('EndOfFile',OnceOnly)   ! Compiles first time (OnceOnly assumed 0)
-  ! Code here compiled first pass only
+  OMIT('EndOfFile',OnceOnly)   ! Compiles first time (OnceOnly assumed 0)
+    ! Code here compiled first pass only
 OnceOnly EQUATE(1)            ! Defined after OMIT
 ! EndOfFile
 ```
@@ -1319,15 +1319,15 @@ ClassName.DoIt PROCEDURE()
 #### COMPILE Examples
 ```clarion
 ! Conditional COMPILE (compile only if _WIDTH32_ is true)
-COMPILE('***',_WIDTH32_)
-  SIGNED EQUATE(LONG)      ! Only for 32-bit
-  UNSIGNED EQUATE(ULONG)
+  COMPILE('***',_WIDTH32_)
+SIGNED EQUATE(LONG)      ! Only for 32-bit
+UNSIGNED EQUATE(ULONG)
 ***
 
 ! Complex conditional expression
 Demo EQUATE(1)
-COMPILE('EndDemoChk',Demo = 1)  ! Compile when Demo is on
-  DO DemoCheck
+  COMPILE('EndDemoChk',Demo = 1)  ! Compile when Demo is on
+    DO DemoCheck
 ! EndDemoChk
 ```
 
@@ -1346,25 +1346,25 @@ Both OMIT and COMPILE support these comparison operators:
 ### Nested OMIT/COMPILE
 ```clarion
 ! Outer COMPILE for 32-bit builds
-COMPILE ('**32bit**',_width32_)
+  COMPILE ('**32bit**',_width32_)
 
-  ! Inner COMPILE for debug mode
-  COMPILE ('*debug*',_debug_)
-    DEBUGGER::BUTTONLIST Equate('&Continue|&Halt|&Debug')
-  !end- COMPILE ('*debug*',_debug_)
+    ! Inner COMPILE for debug mode
+    COMPILE ('*debug*',_debug_)
+DEBUGGER::BUTTONLIST Equate('&Continue|&Halt|&Debug')
+    !end- COMPILE ('*debug*',_debug_)
 
-  ! Inner OMIT for debug mode (opposite logic)
-  OMIT ('*debug*',_debug_)
-    DEBUGGER::BUTTONLIST Equate('&Continue|&Halt')
-  !end- OMIT ('*debug*',_debug_)
+    ! Inner OMIT for debug mode (opposite logic)
+    OMIT ('*debug*',_debug_)
+DEBUGGER::BUTTONLIST Equate('&Continue|&Halt')
+    !end- OMIT ('*debug*',_debug_)
 
 !end- COMPILE ('**32bit**',_width32_)
 
 ! Alternative OMIT for non-32-bit builds
-OMIT ('**32bit**',_width32_)
-  DEBUGGER::BUTTONLIST Equate('&Continue|&Halt')
+  OMIT ('**32bit**',_width32_)
+DEBUGGER::BUTTONLIST Equate('&Continue|&Halt')
 !end- OMIT ('**32bit**',_width32_)
-  RETURN
+    RETURN
 ```
 
 ---
@@ -1442,36 +1442,36 @@ LogError           PROCEDURE(STRING pError)
 #### MAP with MODULE for External Libraries
 ```clarion
   MAP
-MODULE('KERNEL32')
-  GetTickCount PROCEDURE(),ULONG,PASCAL,RAW,NAME('GetTickCount')
-  Sleep PROCEDURE(ULONG dwMilliseconds),PASCAL,RAW,NAME('Sleep')
-  END
-MODULE('USER32')
-  MessageBoxA PROCEDURE(ULONG hWnd,*CSTRING lpText,*CSTRING lpCaption,ULONG uType),LONG,PASCAL,RAW,NAME('MessageBoxA')
-  END
+  MODULE('KERNEL32')
+GetTickCount PROCEDURE(),ULONG,PASCAL,RAW,NAME('GetTickCount')
+Sleep PROCEDURE(ULONG dwMilliseconds),PASCAL,RAW,NAME('Sleep')
+    END
+  MODULE('USER32')
+MessageBoxA PROCEDURE(ULONG hWnd,*CSTRING lpText,*CSTRING lpCaption,ULONG uType),LONG,PASCAL,RAW,NAME('MessageBoxA')
+    END
 MyLocalProc PROCEDURE(STRING pName)
-  END
+    END
 ```
 
 ### Syntax
 ```clarion
   MAP
-INCLUDE('filename.inc')
-MODULE('library')
-  ExternalProc PROCEDURE([parameters])
-  END
+  INCLUDE('filename.inc')
+  MODULE('library')
+ExternalProc PROCEDURE([parameters])
+    END
 InternalProc PROCEDURE([parameters])
-  END
+    END
 ```
 
 ### Example
 ```clarion
   MAP
-MODULE('KERNEL32')
-  GetTickCount PROCEDURE(),ULONG,PASCAL,RAW,NAME('GetTickCount')
-  END
+  MODULE('KERNEL32')
+GetTickCount PROCEDURE(),ULONG,PASCAL,RAW,NAME('GetTickCount')
+    END
 MyLocalProc PROCEDURE(STRING pName)
-  END
+    END
 ```
 
 ## Common Conventions

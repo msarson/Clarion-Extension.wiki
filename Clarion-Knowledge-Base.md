@@ -39,28 +39,28 @@ The OMIT directive specifies a block of source code lines to be omitted from the
 **Examples:**
 ```clarion
 ! Unconditional OMIT
-OMIT('**END**')
-  SIGNED   EQUATE(SHORT)
-  UNSIGNED EQUATE(USHORT)
+  OMIT('**END**')
+SIGNED   EQUATE(SHORT)
+UNSIGNED EQUATE(USHORT)
 **END**
 
 ! Conditional OMIT - only omit if _WIDTH32_ is true
-OMIT('***',_WIDTH32_)
-  SIGNED   EQUATE(SHORT)
-  UNSIGNED EQUATE(USHORT)
+  OMIT('***',_WIDTH32_)
+SIGNED   EQUATE(SHORT)
+UNSIGNED EQUATE(USHORT)
 ***
 
 ! Terminator in comment
-OMIT('EndOfFile')
-  Demo EQUATE(0)
-  !EndOfFile
+  OMIT('EndOfFile')
+Demo EQUATE(0)
+    !EndOfFile
 
 ! Multiple terminators
-OMIT('**END1**')
-  code1
-  OMIT('**END2**')
-    code2
-  **END2**
+  OMIT('**END1**')
+    code1
+    OMIT('**END2**')
+      code2
+    **END2**
 **END1**
 ```
 
@@ -81,20 +81,20 @@ The COMPILE directive specifies a block of source code lines to be included in t
 **Examples:**
 ```clarion
 ! Conditional COMPILE - only compile if _WIDTH32_ is true
-COMPILE('***',_WIDTH32_)
-  SIGNED   EQUATE(LONG)
-  UNSIGNED EQUATE(ULONG)
+  COMPILE('***',_WIDTH32_)
+SIGNED   EQUATE(LONG)
+UNSIGNED EQUATE(ULONG)
 ***
 
 ! Nested OMIT/COMPILE
-COMPILE('**32bit**',_width32_)
-  COMPILE('*debug*',_debug_)
-    DEBUGGER::BUTTONLIST Equate('&Continue|&Halt|&Debug')
-  !*debug*
+  COMPILE('**32bit**',_width32_)
+    COMPILE('*debug*',_debug_)
+DEBUGGER::BUTTONLIST Equate('&Continue|&Halt|&Debug')
+    !*debug*
   
-  OMIT('*debug*',_debug_)
-    DEBUGGER::BUTTONLIST Equate('&Continue|&Halt')
-  !*debug*
+    OMIT('*debug*',_debug_)
+DEBUGGER::BUTTONLIST Equate('&Continue|&Halt')
+    !*debug*
 !**32bit**
 ```
 
@@ -122,19 +122,19 @@ Clarion statements can be terminated in two ways:
 
 ### 1. END Keyword
 ```clarion
-IF condition
-  ! statements
-END
+  IF condition
+    ! statements
+  END
 
-LOOP
-  ! statements
-END
+  LOOP
+    ! statements
+  END
 ```
 
 ### 2. Inline Dot Terminator
 ```clarion
-IF condition THEN statement.
-LOOP WHILE condition. ! Dot terminates the LOOP
+  IF condition THEN statement.
+  LOOP WHILE condition. ! Dot terminates the LOOP
 ```
 
 **Rules:**
@@ -148,16 +148,16 @@ LOOP WHILE condition. ! Dot terminates the LOOP
 
 ### IF Statement
 ```clarion
-IF condition [THEN]
-  [statements]
-[ELSIF condition [THEN]]
-  [statements]
-[ELSE]
-  [statements]
-END
+  IF condition [THEN]
+    [statements]
+  [ELSIF condition [THEN]]
+    [statements]
+  [ELSE]
+    [statements]
+  END
 
 ! or inline:
-IF condition THEN statement.
+  IF condition THEN statement.
 ```
 
 **Diagnostic Rules:**
@@ -167,21 +167,21 @@ IF condition THEN statement.
 
 ### LOOP Statement
 ```clarion
-LOOP
-  [statements]
-END
+  LOOP
+    [statements]
+  END
 
-LOOP
-  [statements]
-WHILE condition
+  LOOP
+    [statements]
+  WHILE condition
 
-LOOP
-  [statements]
-UNTIL condition
+  LOOP
+    [statements]
+  UNTIL condition
 
 ! or inline:
-LOOP WHILE condition.
-LOOP UNTIL condition.
+  LOOP WHILE condition.
+  LOOP UNTIL condition.
 ```
 
 **Diagnostic Rules:**
@@ -190,14 +190,14 @@ LOOP UNTIL condition.
 
 ### CASE Statement
 ```clarion
-CASE condition
-OF expression [TO expression]
-  [statements]
-[OROF expression [TO expression]]
-  [statements]
-[ELSE]
-  [statements]
-END
+  CASE condition
+  OF expression [TO expression]
+    [statements]
+  [OROF expression [TO expression]]
+    [statements]
+  [ELSE]
+    [statements]
+  END
 ```
 
 **Purpose:** Selective execution structure based on condition matching.
@@ -220,36 +220,36 @@ END
 **Examples:**
 ```clarion
 ! Simple CASE
-CASE UserChoice
-OF 1
-  Message('Option One')
-OF 2
-  Message('Option Two')
-ELSE
-  Message('Invalid Choice')
-END
+  CASE UserChoice
+  OF 1
+    Message('Option One')
+  OF 2
+    Message('Option Two')
+  ELSE
+    Message('Invalid Choice')
+  END
 
 ! CASE with ranges
-CASE Score
-OF 90 TO 100
-  Grade = 'A'
-OF 80 TO 89
-  Grade = 'B'
-OF 70 TO 79
-  Grade = 'C'
-ELSE
-  Grade = 'F'
-END
+  CASE Score
+  OF 90 TO 100
+    Grade = 'A'
+  OF 80 TO 89
+    Grade = 'B'
+  OF 70 TO 79
+    Grade = 'C'
+  ELSE
+    Grade = 'F'
+  END
 
 ! CASE with OROF (fall-through)
-CASE KeyCode
-OF MouseLeft
-OROF MouseRight
-  HandleMouseClick()
-OF KeyEnter
-OROF KeySpace
-  ProcessSelection()
-END
+  CASE KeyCode
+  OF MouseLeft
+  OROF MouseRight
+    HandleMouseClick()
+  OF KeyEnter
+  OROF KeySpace
+    ProcessSelection()
+  END
 ```
 
 **Diagnostic Rules:**
@@ -262,10 +262,10 @@ END
 ### CHOOSE Function
 ```clarion
 ! Index-based selection
-CHOOSE(expression, value, value [,value...])
+  CHOOSE(expression, value, value [,value...])
 
 ! Condition-based selection
-CHOOSE(condition [,truevalue, falsevalue])
+  CHOOSE(condition [,truevalue, falsevalue])
 ```
 
 **Purpose:** Returns a chosen value from a list based on an expression or condition.
@@ -294,21 +294,21 @@ CHOOSE(condition [,truevalue, falsevalue])
 **Examples:**
 ```clarion
 ! Index-based selection
-DayName = CHOOSE(DayOfWeek, 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat')
+  DayName = CHOOSE(DayOfWeek, 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat')
 ! If DayOfWeek = 1, returns 'Sun'
 ! If DayOfWeek = 3, returns 'Tue'
 ! If DayOfWeek = 99, returns 'Sat' (last value)
 
 ! Condition-based (with values)
-Status = CHOOSE(Score >= 60, 'Pass', 'Fail')
+  Status = CHOOSE(Score >= 60, 'Pass', 'Fail')
 ! Returns 'Pass' if Score >= 60, else 'Fail'
 
 ! Condition-based (no values)
-Result = CHOOSE(X > Y)
+  Result = CHOOSE(X > Y)
 ! Returns 1 if X > Y, else 0
 
 ! Complex expression
-Price = CHOOSE(Quantity, 10.00, 9.50, 9.00, 8.50)
+  Price = CHOOSE(Quantity, 10.00, 9.50, 9.00, 8.50)
 ! Quantity=1: $10.00, Quantity=2: $9.50, Quantity=3+: $8.50
 ```
 
@@ -321,16 +321,16 @@ Price = CHOOSE(Quantity, 10.00, 9.50, 9.00, 8.50)
 
 ### EXECUTE Structure
 ```clarion
-EXECUTE expression
-  statement 1
-  statement 2
-  [BEGIN
-    statements
-  END]
-  statement n
-[ELSE]
-  statement
-END
+  EXECUTE expression
+    statement 1
+    statement 2
+    [BEGIN
+      statements
+    END]
+    statement n
+  [ELSE]
+    statement
+  END
 ```
 
 **Purpose:** Single statement execution structure based on numeric index (1 to n).
@@ -359,46 +359,46 @@ END
 **Examples:**
 ```clarion
 ! Simple EXECUTE
-EXECUTE MenuChoice
-  ProcessNew()
-  ProcessEdit()
-  ProcessDelete()
-  ProcessPrint()
-ELSE
-  Message('Invalid menu choice')
-END
+  EXECUTE MenuChoice
+    ProcessNew()
+    ProcessEdit()
+    ProcessDelete()
+    ProcessPrint()
+  ELSE
+    Message('Invalid menu choice')
+  END
 
 ! EXECUTE with BEGIN blocks
-EXECUTE Action
-  InsertRecord()
-  BEGIN
-    LocateRecord()
-    UpdateRecord()
+  EXECUTE Action
+    InsertRecord()
+    BEGIN
+      LocateRecord()
+      UpdateRecord()
+    END
+    DeleteRecord()
   END
-  DeleteRecord()
-END
 
 ! Nested structures
-EXECUTE ReportType
-  BEGIN
-    IF DetailLevel = 1 THEN
-      SummaryReport()
-    ELSE
-      DetailedReport()
+  EXECUTE ReportType
+    BEGIN
+      IF DetailLevel = 1 THEN
+        SummaryReport()
+      ELSE
+        DetailedReport()
+      END
     END
+    QuickReport()
+    CustomReport()
+  ELSE
+    Message('Unknown report type')
   END
-  QuickReport()
-  CustomReport()
-ELSE
-  Message('Unknown report type')
-END
 
 ! Inline terminator
-EXECUTE Choice
-  X = 1
-  X = 2
-  X = 3
-.
+  EXECUTE Choice
+    X = 1
+    X = 2
+    X = 3
+  .
 ```
 
 **Diagnostic Rules:**
@@ -419,25 +419,25 @@ EXECUTE Choice
 ### GET Statement
 ```clarion
 ! FILE usage - by key
-GET(file, key)
+  GET(file, key)
 
 ! FILE usage - by file pointer
-GET(file, filepointer [,length])
+  GET(file, filepointer [,length])
 
 ! FILE usage - by key pointer
-GET(key, keypointer)
+  GET(key, keypointer)
 
 ! QUEUE usage - by position
-GET(queue, pointer)
+  GET(queue, pointer)
 
 ! QUEUE usage - by key field(s)
-GET(queue, [+]key,...,[-]key)
+  GET(queue, [+]key,...,[-]key)
 
 ! QUEUE usage - by name string
-GET(queue, name)
+  GET(queue, name)
 
 ! QUEUE usage - by function
-GET(queue, function)
+  GET(queue, function)
 ```
 
 **Purpose:** Retrieves a specific record from a FILE or entry from a QUEUE.
@@ -515,50 +515,50 @@ GET(queue, function)
 **Examples:**
 ```clarion
 ! FILE - Get by key match
-CUS:Name = 'Smith'
-GET(Customer, CUS:NameKey)
-IF ERROR() THEN Message('Customer not found') .
+  CUS:Name = 'Smith'
+  GET(Customer, CUS:NameKey)
+  IF ERROR() THEN Message('Customer not found') .
 
 ! FILE - Get by position
-FilePos# = POINTER(Customer)
+  FilePos# = POINTER(Customer)
 ! ... later ...
-GET(Customer, FilePos#)
+  GET(Customer, FilePos#)
 
 ! FILE - Clear record pointer
-GET(Customer, 0)  ! Clears pointer for DUPLICATE
+  GET(Customer, 0)  ! Clears pointer for DUPLICATE
 
 ! QUEUE - Get by position
-GET(MyQueue, 5)  ! Get 5th entry
+  GET(MyQueue, 5)  ! Get 5th entry
 
 ! QUEUE - Get by field value
-QUE:Status = 'Active'
-GET(MyQueue, QUE:Status)
+  QUE:Status = 'Active'
+  GET(MyQueue, QUE:Status)
 
 ! QUEUE - Get by multiple keys (sorted)
-QUE:LastName = 'Smith'
-QUE:FirstName = 'John'
-GET(MyQueue, +QUE:LastName, +QUE:FirstName)
+  QUE:LastName = 'Smith'
+  QUE:FirstName = 'John'
+  GET(MyQueue, +QUE:LastName, +QUE:FirstName)
 
 ! QUEUE - Get by name string
-GET(MyQueue, '+LastName,+FirstName')
+  GET(MyQueue, '+LastName,+FirstName')
 ```
 
 ### SET Statement
 ```clarion
 ! FILE usage - physical order
-SET(file)
-SET(file, key)
-SET(file, filepointer)
+  SET(file)
+  SET(file, key)
+  SET(file, filepointer)
 
 ! KEY usage - keyed sequence
-SET(key)
-SET(key, key)
-SET(key, keypointer)
-SET(key, key, filepointer)
+  SET(key)
+  SET(key, key)
+  SET(key, keypointer)
+  SET(key, key, filepointer)
 
 ! VIEW usage
-SET(view)
-SET(view, number)
+  SET(view)
+  SET(view, number)
 ```
 
 **Purpose:** Initializes sequential processing of a FILE or VIEW for NEXT/PREVIOUS operations.
@@ -640,84 +640,84 @@ SET(view, number)
 **Examples:**
 ```clarion
 ! FILE - Sequential processing from start
-SET(Customer)
-LOOP
-  NEXT(Customer)
-  IF ERROR() THEN BREAK .
-  ! Process record
-END
+  SET(Customer)
+  LOOP
+    NEXT(Customer)
+    IF ERROR() THEN BREAK .
+    ! Process record
+  END
 
 ! KEY - Process in key order
-SET(CUS:NameKey)
-LOOP
-  NEXT(Customer)
-  IF ERROR() THEN BREAK .
-  ! Process in name order
-END
+  SET(CUS:NameKey)
+  LOOP
+    NEXT(Customer)
+    IF ERROR() THEN BREAK .
+    ! Process in name order
+  END
 
 ! KEY - Start at specific value
-CUS:LastName = 'Smith'
-SET(CUS:NameKey, CUS:NameKey)
-LOOP
-  NEXT(Customer)
-  IF ERROR() THEN BREAK .
-  IF CUS:LastName <> 'Smith' THEN BREAK .  ! Stop when past 'Smith'
-  ! Process all Smith records
-END
+  CUS:LastName = 'Smith'
+  SET(CUS:NameKey, CUS:NameKey)
+  LOOP
+    NEXT(Customer)
+    IF ERROR() THEN BREAK .
+    IF CUS:LastName <> 'Smith' THEN BREAK .  ! Stop when past 'Smith'
+    ! Process all Smith records
+  END
 
 ! FILE - Resume from saved position
-SavePos# = POINTER(Customer)
+  SavePos# = POINTER(Customer)
 ! ... later ...
-SET(Customer, SavePos#)
-NEXT(Customer)
+  SET(Customer, SavePos#)
+  NEXT(Customer)
 
 ! KEY - Resume from saved key position
-SavePos# = POINTER(CUS:NameKey)
+  SavePos# = POINTER(CUS:NameKey)
 ! ... later ...
-SET(CUS:NameKey, SavePos#)
-NEXT(Customer)
+  SET(CUS:NameKey, SavePos#)
+  NEXT(Customer)
 
 ! VIEW - Sequential processing
-OPEN(CustomerView)
-SET(CustomerView)
-LOOP
-  NEXT(CustomerView)
-  IF ERROR() THEN BREAK .
-  ! Process filtered records
-END
+  OPEN(CustomerView)
+  SET(CustomerView)
+  LOOP
+    NEXT(CustomerView)
+    IF ERROR() THEN BREAK .
+    ! Process filtered records
+  END
 
 ! VIEW - Partial ORDER
-SET(CustomerView, 2)  ! First 2 ORDER expressions fixed
-LOOP
-  NEXT(CustomerView)
-  IF ERROR() THEN BREAK .
-  ! Process subset
-END
+  SET(CustomerView, 2)  ! First 2 ORDER expressions fixed
+  LOOP
+    NEXT(CustomerView)
+    IF ERROR() THEN BREAK .
+    ! Process subset
+  END
 ```
 
 **Common Patterns:**
 ```clarion
 ! Forward scan
-SET(key)
-LOOP
-  NEXT(file)
-  IF ERROR() THEN BREAK .
-END
+  SET(key)
+  LOOP
+    NEXT(file)
+    IF ERROR() THEN BREAK .
+  END
 
 ! Backward scan
-SET(key)
-LOOP
-  PREVIOUS(file)
-  IF ERROR() THEN BREAK .
-END
+  SET(key)
+  LOOP
+    PREVIOUS(file)
+    IF ERROR() THEN BREAK .
+  END
 
 ! Range scan
-key:field = StartValue
-SET(key, key)
-LOOP
-  NEXT(file)
-  IF ERROR() OR key:field > EndValue THEN BREAK .
-END
+  key:field = StartValue
+  SET(key, key)
+  LOOP
+    NEXT(file)
+    IF ERROR() OR key:field > EndValue THEN BREAK .
+  END
 ```
 
 ---
@@ -726,12 +726,12 @@ END
 
 ### Syntax
 ```clarion
-MAP
-  prototypes
-  [MODULE(filename)
+  MAP
     prototypes
-  END]
-END
+    [MODULE(filename)
+      prototypes
+    END]
+  END
 ```
 
 ### Official Definition
@@ -767,10 +767,10 @@ A MAP structure is mandatory for any non-trivial Clarion program because:
 **Rule:** When using the PROCEDURE keyword, the procedure label MUST be at column 0.
 
 ```clarion
-MAP
+  MAP
 MyProc PROCEDURE(STRING pName),LONG    ! Label at column 0
 SaveData PROCEDURE(*DataGroup),BYTE   ! Label at column 0
-END
+  END
 ```
 
 #### Form 2: Shorthand Syntax (Indented)
@@ -779,11 +779,11 @@ END
 **CRITICAL:** This is the ONLY place in Clarion where an identifier at indented position (not column 0) can be a procedure declaration.
 
 ```clarion
-MAP
-  ToUpper(byte char), byte             ! Indented, no PROCEDURE keyword
-  ToLower(byte char), byte             ! Indented, no PROCEDURE keyword
-  MemCmp(long buf1, long buf2, unsigned count), long  ! With or without space before (
-END
+  MAP
+    ToUpper(byte char), byte             ! Indented, no PROCEDURE keyword
+    ToLower(byte char), byte             ! Indented, no PROCEDURE keyword
+    MemCmp(long buf1, long buf2, unsigned count), long  ! With or without space before (
+  END
 ```
 
 **Space before parenthesis is optional:**
@@ -795,20 +795,20 @@ END
 MODULE sections within MAP declare a member source module that contains the definitions of the prototypes:
 
 ```clarion
-MAP
-  ! Direct MAP procedures (prototypes)
-  SortCaseSensitive(*LinesGroupType p1, *LinesGroupType p2), Long
-  SortLength(*LinesGroupType p1, *LinesGroupType p2), Long
+  MAP
+    ! Direct MAP procedures (prototypes)
+    SortCaseSensitive(*LinesGroupType p1, *LinesGroupType p2), Long
+    SortLength(*LinesGroupType p1, *LinesGroupType p2), Long
   
-  MODULE('kernel32.dll')
-    GetTickCount(), ULONG              ! Indented, inside MODULE
-    GetCurrentProcessId(), ULONG       ! Indented, inside MODULE
-  END                                   ! Terminates MODULE
+    MODULE('kernel32.dll')
+      GetTickCount(), ULONG              ! Indented, inside MODULE
+      GetCurrentProcessId(), ULONG       ! Indented, inside MODULE
+    END                                   ! Terminates MODULE
   
-  MODULE('user32.dll')
-    MessageBoxA(LONG, *CSTRING, *CSTRING, LONG), LONG
+    MODULE('user32.dll')
+      MessageBoxA(LONG, *CSTRING, *CSTRING, LONG), LONG
+    END
   END
-END
 ```
 
 **Important MODULE Rules:**
@@ -822,26 +822,26 @@ END
 
 **Valid:**
 ```clarion
-MAP
-  ! Shorthand - indented, no PROCEDURE keyword
-  MyFunc(long x), long
+  MAP
+    ! Shorthand - indented, no PROCEDURE keyword
+    MyFunc(long x), long
   
-  ! Traditional - column 0, with PROCEDURE keyword  
+    ! Traditional - column 0, with PROCEDURE keyword  
 MyProc PROCEDURE(string s), byte
   
-  ! MODULE with prototypes
-  MODULE('mylib.dll')
-    LibFunc(long x), long
+    ! MODULE with prototypes
+    MODULE('mylib.dll')
+      LibFunc(long x), long
+    END
   END
-END
 ```
 
 **Invalid:**
 ```clarion
-MAP
+  MAP
 MyFunc(long x), long          ! ERROR: Shorthand form must be indented
   MyProc PROCEDURE(string s)  ! ERROR: PROCEDURE keyword requires column 0 label
-END
+  END
 ```
 
 ---
@@ -854,10 +854,10 @@ END
 
 **MAP Declaration (with return type):**
 ```clarion
-MAP
-  TextLineCount PROCEDURE(LONG TextFEQ),LONG  ! Declaration includes return type
-  DB            PROCEDURE(STRING Info)         ! No return type
-END
+  MAP
+TextLineCount PROCEDURE(LONG TextFEQ),LONG  ! Declaration includes return type
+DB            PROCEDURE(STRING Info)         ! No return type
+  END
 ```
 
 **Implementation (WITHOUT return type):**
@@ -898,9 +898,9 @@ This is purely for documentation - the `!,LONG` is commented out and has no effe
 
 **For procedures WITH return type (declared in MAP):**
 ```clarion
-MAP
-  GetCount PROCEDURE(),LONG                   ! Returns LONG
-END
+  MAP
+GetCount PROCEDURE(),LONG                   ! Returns LONG
+  END
 
 GetCount PROCEDURE()                          ! Implementation - no return type
 Count LONG
@@ -911,9 +911,9 @@ Count LONG
 
 **For procedures WITHOUT return type (void procedures):**
 ```clarion
-MAP
-  LogMessage PROCEDURE(STRING Msg)            ! No return type (void)
-END
+  MAP
+LogMessage PROCEDURE(STRING Msg)            ! No return type (void)
+  END
 
 LogMessage PROCEDURE(STRING Msg)              ! Implementation - no return type
   CODE
@@ -928,9 +928,9 @@ A void procedure can have:
 - Multiple RETURN statements for early exit
 
 ```clarion
-MAP
-  ProcessData PROCEDURE(LONG Value)           ! No return type
-END
+  MAP
+ProcessData PROCEDURE(LONG Value)           ! No return type
+  END
 
 ProcessData PROCEDURE(LONG Value)
   CODE
@@ -964,14 +964,14 @@ label FILE,DRIVER('driver')
        [,CREATE] [,RECLAIM] [,OWNER('password')] [,ENCRYPT]
        [,NAME('filename')] [,PRE(prefix)]
        [,BINDABLE] [,TYPE] [,THREAD] [,EXTERNAL] [,DLL] [,OEM]
-  label KEY(components) [,attributes]
-  label INDEX(components) [,attributes]
-  label MEMO(size) [,attributes]
-  label BLOB [,attributes]
-  [label] RECORD
+label KEY(components) [,attributes]
+label INDEX(components) [,attributes]
+label MEMO(size) [,attributes]
+label BLOB [,attributes]
+[label] RECORD
     fields
   END
-END
+  END
 ```
 
 **Purpose:** Declares a data file structure describing a disk file.
@@ -1172,7 +1172,7 @@ label QUEUE([group])
        [,EXTERNAL] [,DLL]
   fieldlabel variable [,NAME('name')]
   ...
-END
+  END
 ```
 
 **Purpose:** Declares a memory QUEUE structure (dynamic array with run-length compression).
@@ -1314,8 +1314,8 @@ MyProc   PROCEDURE
 LocalQueue QUEUE,STATIC  ! Persists between calls
 Value       LONG
            END
-CODE
-  ! Queue data persists across procedure calls
+  CODE
+    ! Queue data persists across procedure calls
 
 ! TYPE QUEUE for parameter passing
 EmployeeType QUEUE,TYPE
@@ -1325,8 +1325,8 @@ EmpSalary     DECIMAL(10,2)
              END
 
 ProcessEmployee PROCEDURE(EmployeeType EMP)  ! EMP: prefix
-CODE
-  ! Access fields as EMP:EmpID, EMP:EmpName, etc.
+  CODE
+    ! Access fields as EMP:EmpID, EMP:EmpName, etc.
 
 ! Threaded QUEUE for multi-threading
 ThreadQueue QUEUE,THREAD
@@ -1338,20 +1338,20 @@ ThreadCount  LONG
 MyQueue  QUEUE
 Item      STRING(20)
         END
-CODE
-  CLEAR(MyQueue)
-  MyQueue.Item = 'First'
-  ADD(MyQueue)
+  CODE
+    CLEAR(MyQueue)
+    MyQueue.Item = 'First'
+    ADD(MyQueue)
   
-  MyQueue.Item = 'Second'
-  ADD(MyQueue)
+    MyQueue.Item = 'Second'
+    ADD(MyQueue)
   
-  LOOP X# = 1 TO RECORDS(MyQueue)
-    GET(MyQueue, X#)
-    MESSAGE(MyQueue.Item)
-  END
+    LOOP X# = 1 TO RECORDS(MyQueue)
+      GET(MyQueue, X#)
+      MESSAGE(MyQueue.Item)
+    END
   
-  FREE(MyQueue)  ! Free all entries
+    FREE(MyQueue)  ! Free all entries
 ```
 
 ### GROUP Structure
@@ -1361,7 +1361,7 @@ label GROUP([group])
        [,EXTERNAL] [,DLL] [,STATIC] [,THREAD] [,BINDABLE] [,TYPE]
        [,PRIVATE] [,PROTECTED]
   declarations
-END
+  END
 ```
 
 **Purpose:** Declares a compound data structure for organizing related variables.
@@ -1501,8 +1501,8 @@ F3         STRING(20)
           END
 
 ProcessData PROCEDURE(PassGroup PG)  ! PG: prefix
-CODE
-  Message(PG.F1)  ! Access using field qualification
+  CODE
+    Message(PG.F1)  ! Access using field qualification
 
 ! OVER attribute - shared memory
 TotalAmount DECIMAL(12,2)
@@ -1516,10 +1516,10 @@ Cents        SHORT
 CustomerRec GROUP
 Name         STRING(50)
 Address      GROUP
-  Street      STRING(50)
-  City        STRING(30)
-  State       STRING(2)
-  Zip         STRING(10)
+Street      STRING(50)
+City        STRING(30)
+State       STRING(2)
+Zip         STRING(10)
               END
 Phone        STRING(20)
             END
@@ -1538,7 +1538,7 @@ label VIEW(primary_file)
       [PROJECT(fields)]
     END]
   END]
-END
+  END
 ```
 
 **Purpose:** Declares a "virtual" file as a composite of related FILEs (relational Join and Project operations).
@@ -1654,22 +1654,22 @@ CustomerOrders VIEW(Customer)
                 END
               END
 
-CODE
-  OPEN(Customer)
-  OPEN(Orders)
-  OPEN(CustomerOrders)
+  CODE
+    OPEN(Customer)
+    OPEN(Orders)
+    OPEN(CustomerOrders)
   
-  SET(CustomerOrders)
-  LOOP
-    NEXT(CustomerOrders)
-    IF ERROR() THEN BREAK.
-    ! Process CUS:Name and ORD:Amount
-    MESSAGE(CUS:Name & ': $' & ORD:Amount)
-  END
+    SET(CustomerOrders)
+    LOOP
+      NEXT(CustomerOrders)
+      IF ERROR() THEN BREAK.
+      ! Process CUS:Name and ORD:Amount
+      MESSAGE(CUS:Name & ': $' & ORD:Amount)
+    END
   
-  CLOSE(CustomerOrders)
-  CLOSE(Orders)
-  CLOSE(Customer)
+    CLOSE(CustomerOrders)
+    CLOSE(Orders)
+    CLOSE(Customer)
 ```
 
 ---
@@ -1678,17 +1678,17 @@ CODE
 
 ### Program Structure
 ```clarion
-PROGRAM
-  ! global declarations
+  PROGRAM
+    ! global declarations
   
-  MAP
-    MODULE('file')
-      PROCEDURE(params)
+    MAP
+      MODULE('file')
+        PROCEDURE(params)
+      END
     END
-  END
   
-CODE
-  ! main program code
+  CODE
+    ! main program code
 ```
 
 ### Module Termination Rules
@@ -1698,14 +1698,14 @@ CODE
 MODULE sections inside MAP **MUST be terminated with END**:
 
 ```clarion
-MAP
-  MODULE('KERNEL32')
-    GetTickCount PROCEDURE(),ULONG
-  END                  ! Terminates the MODULE
-  MODULE('USER32')
-    MessageBoxA PROCEDURE(),LONG
-  END                  ! Terminates the MODULE
-END                    ! Terminates the MAP
+  MAP
+    MODULE('KERNEL32')
+GetTickCount PROCEDURE(),ULONG
+    END                  ! Terminates the MODULE
+    MODULE('USER32')
+MessageBoxA PROCEDURE(),LONG
+    END                  ! Terminates the MODULE
+  END                    ! Terminates the MAP
 ```
 
 **MODULE inside CLASS/INTERFACE:**
@@ -1714,8 +1714,8 @@ MODULE used as an attribute in CLASS or INTERFACE does NOT require END:
 
 ```clarion
 MyClass CLASS,MODULE('MyClass.CLW')
-  Method1 PROCEDURE()
-END
+Method1 PROCEDURE()
+  END
 ```
 
 **Diagnostic Rules:**
@@ -1755,7 +1755,7 @@ label CLASS([parentclass])
        [,TYPE] [,DIM(dimension)] [,NETCLASS] [,PARTIAL]
   [data members]
   [method prototypes]
-END
+  END
 ```
 
 **Purpose:** Declares an object containing data members (properties) and methods that operate on the data.
@@ -1854,9 +1854,9 @@ Obj1     MyClass  ! Declared instance (smaller, quicker)
 **Reference with NEW:**
 ```clarion
 Obj2     &MyClass  ! Reference variable
-CODE
-  Obj2 &= NEW(MyClass)  ! Explicit lifetime control
-  DISPOSE(Obj2)
+  CODE
+    Obj2 &= NEW(MyClass)  ! Explicit lifetime control
+    DISPOSE(Obj2)
 ```
 
 ---
@@ -1903,13 +1903,13 @@ CODE
 ```clarion
 ! Form 1: Prepend CLASS name
 MyClass.MyMethod PROCEDURE(LONG Param)
-CODE
-  ! Implementation
+  CODE
+    ! Implementation
 
 ! Form 2: CLASS as first implicit parameter
 MyMethod PROCEDURE(MyClass SELF, LONG Param)
-CODE
-  ! Implementation
+  CODE
+    ! Implementation
 ```
 
 ---
@@ -1946,24 +1946,24 @@ Process       PROCEDURE,VIRTUAL,DERIVED
 ! Instance
 MyObj    DerivedClass
 
-CODE
-  MyObj.Name = 'Test'
-  MyObj.Init()
-  MyObj.Process()
+  CODE
+    MyObj.Name = 'Test'
+    MyObj.Init()
+    MyObj.Process()
 
 ! Method definitions
 BaseClass.Init PROCEDURE
-CODE
-  SELF.Name = 'Initialized'
+  CODE
+    SELF.Name = 'Initialized'
 
 BaseClass.Process PROCEDURE
-CODE
-  MESSAGE('Base Process')
+  CODE
+    MESSAGE('Base Process')
 
 DerivedClass.Process PROCEDURE
-CODE
-  PARENT.Process()  ! Call base class method
-  MESSAGE('Derived Process: ' & SELF.ExtraField)
+  CODE
+    PARENT.Process()  ! Call base class method
+    MESSAGE('Derived Process: ' & SELF.ExtraField)
 ```
 
 ---
@@ -1973,7 +1973,7 @@ CODE
 label INTERFACE([parentinterface])
        [,TYPE] [,COM]
   [method prototypes]
-END
+  END
 ```
 
 **Purpose:** Collection of methods defining behavior to be implemented by a CLASS.
@@ -2020,8 +2020,8 @@ MyClass     CLASS,IMPLEMENTS(MyInterface)
 
 **Calling Interface Methods:**
 ```clarion
-CODE
-  MyClass.MyInterface.DoSomething(10)  ! Use dot notation
+  CODE
+    MyClass.MyInterface.DoSomething(10)  ! Use dot notation
 ```
 
 **Method Definition:**
@@ -2061,22 +2061,22 @@ Allows organizing code into named blocks that can be selectively included in oth
 **Usage with INCLUDE:**
 ```clarion
 ! In file MyData.clw:
-SECTION('GLOBAL DATA')
+  SECTION('GLOBAL DATA')
 GlobalVar    LONG
 GlobalString STRING(100)
 
-SECTION('LOCAL DATA')
+  SECTION('LOCAL DATA')
 LocalVar     LONG
 LocalString  STRING(50)
 
 ! In another file:
-INCLUDE('MyData.clw', 'GLOBAL DATA')  ! Only includes GLOBAL DATA section
+  INCLUDE('MyData.clw', 'GLOBAL DATA')  ! Only includes GLOBAL DATA section
 ```
 
 **Examples:**
 ```clarion
 ! Common pattern in all-source programs
-SECTION('GLOBAL DATA')
+  SECTION('GLOBAL DATA')
 ! Global variables and file structures
 Customer FILE,DRIVER('TOPSPEED')
         KEY(CUS:ID),PRIMARY
@@ -2086,17 +2086,17 @@ CUS:Name  STRING(50)
         END
        END
 
-SECTION('AtSortReport Procedure DATA')
+  SECTION('AtSortReport Procedure DATA')
 ! Procedure-specific data
 LocalQ   QUEUE
 Item      STRING(100)
         END
 
-SECTION('Code')
+  SECTION('Code')
 ! Executable code for procedures
 AtSortReport PROCEDURE
-CODE
-  ! Procedure implementation
+  CODE
+    ! Procedure implementation
 ```
 
 **Important Notes:**
