@@ -7,6 +7,7 @@ Evergreen reference material for the [Clarion Extension for VS Code](https://git
 - **[Clarion Language Reference](Clarion-Language-Reference)** — language syntax reference
 - **[Clarion Knowledge Base](Clarion-Knowledge-Base)** — in-depth language rules and semantics
 - **[Cheat Sheet](Cheat-Sheet)** — quick reference card
+- **[Reserved Words](Reserved-Words)** — when a keyword can and cannot be a label, compiler-verified
 - **[Build Settings](Build-Settings)** — detailed build configuration
 - **[Troubleshooting: Post-Compile](Troubleshooting-Post-Compile)** — post-compile issue guide
 

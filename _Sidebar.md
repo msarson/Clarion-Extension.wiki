@@ -4,6 +4,7 @@
 - [Language Reference](Clarion-Language-Reference)
 - [Knowledge Base](Clarion-Knowledge-Base)
 - [Cheat Sheet](Cheat-Sheet)
+- [Reserved Words](Reserved-Words)
 
 **Guides**
 - [Build Settings](Build-Settings)
